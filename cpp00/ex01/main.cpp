@@ -1,38 +1,31 @@
-#include "PhoneBook.h"
+#include <iostream>
+#include "PhoneBook.hpp"
 
-
-
-
-
-void Program()
-{   
-    clsPhoneBook PhoneBook;
-    std::string str = "";
-    
-    while (1)
-    {
-        std::cout << "Enter : Add, Search, Exit\n";
-        if (!std::getline(std::cin, str))  // Handle Ctrl+D (EOF)
-        {
-            std::cout << "\nEOF detected, exiting program\n";
-            return;
-        }
-
-        if (str == "exit" || str.empty())
-                return;
-        else if (str == "Add")
-                PhoneBook.Add();
-        else if (str == "Search")
-                PhoneBook.Search();
-        else 
-            std::cout << "wrong Command\n";
-    }
-}
-
-
-int main()
+int main(int ac, char **av)
 {
-    // Handle case for tmp NULL;
-    Program();
-    return 0;
+    (void)av;
+    PhoneBook phoneBook;
+    std::string prompt;
+
+    if (ac == 1)
+    {
+        std::cout << "Welcome to My PhoneBook!" << std::endl;
+        std::cout << "----------------------------------" << std::endl;
+        do {
+            if (std::cin.fail())
+                break;
+            std::cout << "Enter your command [ADD | SEARCH | EXIT]: ";
+            if (!std::getline(std::cin, prompt))
+                break;
+            if (prompt == "ADD")
+                phoneBook.AddContact();
+            else if (prompt == "SEARCH")
+                phoneBook.DisplayContact();
+            else if (prompt != "EXIT")
+                std::cout << "Invalid command. Please use ADD, SEARCH or EXIT." << std::endl;
+        } while (prompt != "EXIT");
+        std::cout << "PhoneBook closed. All contacts lost forever!" << std::endl;
+        return (0);
+    }
+    return (1);
 }

@@ -1,37 +1,32 @@
 #include <iostream>
-#include <cctype>
+#include <cctype> 
+#include <string>
 
-void To_Upper_Str(char *s)
+void printUppercase(const std::string& str)
 {
-    int i = 0;
-    while (s[i])
-    {   
-        if (isalpha(s[i]))
-            std::cout << (char)toupper(s[i]);
-        else
-            std::cout << s[i];
-        i++;
+    for (size_t i = 0; i < str.length(); ++i)
+    {
+        std::cout << (char)std::toupper(str[i]);
     }
 }
 
-void    megaphone(int argc, char **argv)
+int main(int ac, char **av)
 {
-        if (argc == 1)
-            std::cout << "* LOUD AND UNBEARABLE FEEDBACK NOISE *";
-        else
+    if (ac == 1)
+    {
+        std::cout << "* LOUD AND UNBEARABLE FEEDBACK NOISE *" << std::endl;
+        return 0;
+    }
+    
+    for (int i = 1; i < ac; ++i)
+    {
+        printUppercase(av[i]);
+        if (i < ac - 1)
         {
-            int i =  1;
-            while (argv[i])
-            {
-                To_Upper_Str(argv[i]);
-                i++;
-            }
+            std::cout << " ";
         }
-        std::cout << "\n";
-}
-
-int main(int argc, char  **argv)
-{
-    megaphone(argc, argv);
-    return (0);
+    }
+    std::cout << std::endl;
+    
+    return 0;
 }

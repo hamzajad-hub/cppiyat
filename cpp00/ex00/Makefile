@@ -1,18 +1,20 @@
-SRCS = megaphone.cpp
-OBJS = $(SRCS:.cpp=.o)
 NAME = megaphone
-CXX = g++
-RM = rm -f
-CXXFLAGS =  -Wall -Wextra -Werror -std=c++98
 
-all: ${NAME}
+SRC = megaphone.cpp
 
-${NAME}: ${OBJS}
-	@${CXX} ${CXXFLAGS}  ${OBJS} -o ${NAME} -lpthread
+FLAGS = -Wall -Wextra -Werror -std=c++98
+
+all: $(NAME)
+
+$(NAME): $(SRC)
+	c++ $(FLAGS) $(SRC) -o $(NAME)
+
 clean:
-	@${RM} ${OBJS}
-fclean: clean
-	@${RM} ${NAME}
-re: fclean all
+	rm -f $(NAME)
 
-.PHONY: all clean fclean re%
+fclean :
+	rm -rf $(NAME)
+
+re: clean all
+
+.PHONY: all clean re

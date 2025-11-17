@@ -1,180 +1,170 @@
-#include "PhoneBook.h"
+#include "PhoneBook.hpp"
 
-clsPhoneBook::clsPhoneBook()
-{
-    _ContactCount = 0;
-    _i = 0;
-}
 
-void   clsPhoneBook::Add()
+int PhoneBook::index = 0;
+
+int validateName(const std::string &str)
 {
-    clsContact Contact = _ReadContactInfo();
-    if (Contact.is_correct())
+    if (str.length() < 2)
     {
-        if (_i == 7)
-            _i = 0;
-        Contacts[_i] = Contact;
-        if (_ContactCount != 8)
-            _ContactCount++;
-        _i++;
-        _PrintString("Contact Added Success\n");
+        std::cerr << "Error: Name must be at least 2 characters long" << std::endl;
+        return 0;
     }
-    else
+    for (size_t i = 0; i < str.length(); i++)
     {
-        printf("something wrong\n\n");
-    }
-}
-
-void    clsPhoneBook::Search()
-{          
-    std::string index;
-
-    std::cout << std::setw(10) << "index" << "|"
-                  << std::setw(10) << "first name" << "|"
-                  << std::setw(10) << "last name" << "|"
-                  << std::setw(10) << "nickname" << "|\n";
-
-    _PrintfContactsRecords();
-    if (!_ContactCount)
-        return;
-    std::cout << "\nEnter index to display: ";
-    if (!std::getline(std::cin, index))
-    {
-        std::cout << "\nEOF detected, returning to main menu\n";
-        return;
-    }
-    if (!is_int(index))
-    {
-        std::cout << "Wrong index\n";
-        return;
-    }
-    int i = ft_atoi(&index[0]);
-    if (i > 8 || i < 0 || i >= _ContactCount)
-    {
-        std::cout << "Wrong index\n";
-        return;
-    }
-    _Print_Info(Contacts[i]);
-}
-
-// pv membres;
-
-std::string clsPhoneBook::_ReadString(std::string Message)
-{
-    std::string s;
-    std::cout << Message << "\n";
-    std::cin.ignore();
-    std::getline(std::cin , s);
-    return (s);
-}
-
-void clsPhoneBook::_PrintString(std::string Msg)
-{
-    std::cout << Msg;
-}
-clsContact clsPhoneBook::_ReadContactInfo()
-{
-    std::string Firstname = _ReadString("enter first name : ");
-    std::string LastName = _ReadString("enter last name : ");
-    std::string NickName = _ReadString("enter Nick name : ");
-    std::string PhoneNumber = _ReadString("enter phone number : ");
-    std::string Secret = _ReadString("enter Secret : ");
-    return (clsContact(Firstname, LastName, NickName, PhoneNumber, Secret));
-}
-void clsPhoneBook::_Print_N_char(std::string s, int n)
-{
-    short i = 0;
-    
-    while (s[i] && i <= n)
-    {
-        std::cout << s[i];
-        i++;
-    }
-    if (s[i] && s[i + 1])
-        std::cout << ".";
-    else
-        std::cout << s[i];
-}
-
-void    clsPhoneBook::_PrintfContactRecord(int i)
-{
-        std::cout << i << std::setw(12) << "|"; std::setw(12);
-        _Print_N_char(Contacts[i].GetfirstName(), 8);  
-        std::cout  << "|"; _Print_N_char(Contacts->GetLastName(), 8); std::setw(12);
-        std::cout << "|";
-        _Print_N_char(Contacts[i].getnickName(), 8); std::setw(12);
-        std::cout << "\n"; // trim right;
-}
-std::string formatField(std::string field) {
-    if (field.length() > 10)
-        return field.substr(0, 9) + ".";
-    return field;
-}
-
-void    clsPhoneBook::_PrintfContactsRecords()
-{
-    if (_ContactCount == 0)
-    {
-        std::cout << "no contact availaible\n";
-        return;
-    }
-    else
-    {
-        for (short i = 0; i < _ContactCount; i++)
+        if (!isalpha(str[i]) || str[i] == ' ' || str[i] == '\t')
         {
-            std::cout << std::setw(10) << i << "|"
-                      << std::setw(10) << formatField(Contacts[i].GetfirstName()) << "|"
-                      << std::setw(10) << formatField(Contacts[i].GetLastName()) << "|"
-                      << std::setw(10) << formatField(Contacts[i].getnickName()) << "|\n";
+            std::cerr << "Error: Name can only contain letters" << std::endl;
+            return 0;
         }
     }
+    return 1;
 }
 
-void    clsPhoneBook::_Print_Info(clsContact Contact)
+int validateNickName(const std::string &str1)
 {
-    std::cout << Contact.GetfirstName() << "\n";
-    std::cout << Contact.GetLastName() << "\n";
-    std::cout << Contact.getnickName() << "\n";
-    std::cout << Contact.GetPhoneNb() << "\n";
-    std::cout << Contact.getDarkSecret() << "\n";
-}
-int	clsPhoneBook::is_int(std::string s)
-{
-    int	i;
-    i = 0;
-    while (s[i])
+    if (str1.empty())
     {
-        if (!((s[i] <= '9' && s[i] >= '0') || s[i] == '-' || s[i] == '+'))
-	        return (0);
-        i++;
+        std::cerr << "Error: Nickname cannot be empty" << std::endl;
+        return 0;
     }
-    return (1);
+    for (size_t i = 0; i < str1.length(); i++)
+    {
+        if (!isalnum(str1[i]) || str1[i] == ' ' || str1[i] == '\t')
+        {
+            std::cerr << "Error: Nickname can only contain alphanumeric characters" << std::endl;
+            return 0;
+        }
+    }
+    return 1;
 }
 
-unsigned long long	clsPhoneBook::ft_atoi(const char *nptr)
+int validatePhoneNumber(const std::string &str2)
 {
-    unsigned long long	result;
-    int					i;
-    int					sign;
-    i = 0;
-    result = 0;
-    sign = 1;
-    while (((nptr[i] >= 9 && nptr[i] <= 13) || nptr[i] == 32) && nptr[i])
-	    i++;
-    if (nptr[i] == '-' || nptr[i] == '+')
+    if (str2.length() < 4)
     {
-	    if (nptr[i] == '-')
-		sign *= -1;
-	    i++;
+        std::cerr << "Error: Phone number must be at least 4 digits" << std::endl;
+        return 0;
     }
-    while (nptr[i] >= '0' && nptr[i] <= '9')
+    for (size_t i = 0; i < str2.length(); i++)
     {
-	    result = result * 10 + (nptr[i] - 48);
-	    if (result > 9223372036854775807 && sign == 1)
-		    return (-1);
-	    else if (result > 9223372036854775807 && sign == -1)
-		    return (-1);
-	    i++;
+        if (!isdigit(str2[i]))
+        {
+            std::cerr << "Error: Phone number can only contain digits" << std::endl;
+            return 0;
+        }
     }
-    return (result * sign);
+    return 1;
+}
+
+std::string substring(const std::string &str)
+{
+    if (str.length() > 10)
+        return (str.substr(0, 9) + ".");
+    return (str);
+}
+
+int PhoneBook::Check(const std::string& index)
+{
+    if (index.length() != 1 || index[0] < '0' || index[0] > '7')
+    {
+        std::cerr << "Error: Index must be between 0 and 7" << std::endl;
+        return -1;
+    }
+    
+    int i = index[0] - '0';
+    if (Contacts_class[i].get_firstname().empty())
+    {
+        std::cerr << "Error: No contact found at index " << i << std::endl;
+        return -1;
+    }
+    return i;
+}
+
+int PhoneBook::The_Prompt(const std::string& prompt, int (*validate)(const std::string&), std::string& output)
+{
+    while (true)
+    {
+        std::cout << prompt << ": ";
+        if (!std::getline(std::cin, output))
+            return 0;
+        if (output.empty())
+        {
+            std::cerr << "Error: Field cannot be empty" << std::endl;
+            continue;
+        }
+        if (!validate(output))
+            continue;
+        return 1;
+    }
+}
+
+void PhoneBook::AddContact()
+{
+    std::string input;
+
+    if (!The_Prompt("Enter first name", validateName, input))
+        return;
+    Contacts_class[index].set_firstname(input);
+    
+    if (!The_Prompt("Enter last name", validateName, input))
+        return;
+    Contacts_class[index].set_lastname(input);
+    
+    if (!The_Prompt("Enter nickname", validateNickName, input))
+        return;
+    Contacts_class[index].set_nickname(input);
+    
+    if (!The_Prompt("Enter phone number", validatePhoneNumber, input))
+        return;
+    Contacts_class[index].set_phonenumber(input);
+    
+    if (!The_Prompt("Enter darkest secret", validateNickName, input))
+        return;
+    Contacts_class[index].set_darksecret(input);
+    
+    std::cout << "Contact added successfully!" << std::endl;
+    index = (index + 1) % 8;
+}
+
+int PhoneBook::DisplayContacts()
+{
+    if (Contacts_class[0].get_firstname().empty())
+    {
+        std::cerr << "No contacts found in phonebook" << std::endl;
+        return 0;
+    }
+    Enter("Index", "First Name", "Last Name", "Nickname");
+    for (int i = 0; i < 8 && !Contacts_class[i].get_firstname().empty(); i++)
+    {
+        Enter(i, 
+              substring(Contacts_class[i].get_firstname()),
+              substring(Contacts_class[i].get_lastname()),
+              substring(Contacts_class[i].get_nickname()));
+    }
+    return 1;
+}
+
+void PhoneBook::DisplayContact()
+{
+    std::string input;
+    int i;
+
+    if (!DisplayContacts())
+        return;
+    std::cout << "\nEnter contact index to display: ";
+    while (true)
+    {
+        if (!std::getline(std::cin, input))
+            return;
+        i = Check(input);
+        if (i != -1)
+            break;
+        std::cout << "Enter contact index to display (0-7): ";
+    }
+    Display(Contacts_class[i].get_firstname(),
+            Contacts_class[i].get_lastname(),
+            Contacts_class[i].get_nickname(),
+            Contacts_class[i].get_phonenumber(),
+            Contacts_class[i].get_darksecret());
 }
